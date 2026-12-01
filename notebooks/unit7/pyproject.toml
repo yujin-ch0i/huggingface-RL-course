@@ -1,0 +1,32 @@
+[project]
+name = "unit7"
+version = "0.1.0"
+description = "Hugging Face Deep RL course - Unit 7 (Unity ML-Agents)"
+requires-python = "==3.10.12"
+dependencies = [
+    # Same packages as `pip install -e ./ml-agents-envs ./ml-agents`,
+    # taken from PyPI instead of a local clone of Unity-Technologies/ml-agents.
+    "mlagents==1.1.0",
+    "mlagents-envs==1.1.0",
+    # Apple Silicon: prebuilt wheel instead of `conda install grpcio` (see override below).
+    "grpcio>=1.51,<1.60",
+    # Needed to push trained agents to the Hugging Face Hub.
+    "huggingface_hub",
+    # Plotting training curves from the TensorBoard logs.
+    "matplotlib",
+    # Kernel for running unit7.ipynb in this environment.
+    "ipykernel",
+    # mlagents imports pkg_resources, removed in newer setuptools.
+    "setuptools<81",
+    # torch>=2.9 exports ONNX via onnxscript/onnx-ir, which conflicts with
+    # mlagents' protobuf<3.21 pin. Older torch uses the TorchScript exporter.
+    "torch>=2.1.1,<2.9",
+]
+
+# mlagents-envs pins grpcio<=1.48.2, which has no arm64 macOS wheel and fails to
+# compile from source. Override with a version that ships wheels (conda-free fix).
+[tool.uv]
+override-dependencies = ["grpcio>=1.51,<1.60"]
+
+[tool.uv.extra-build-dependencies]
+pettingzoo = ["setuptools<81"]
